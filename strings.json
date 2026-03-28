@@ -1,0 +1,130 @@
+{
+  "exceptions": {
+    "status_unknown": {
+      "message": "Cannot perform action: grill status is unknown."
+    },
+    "grill_off": {
+      "message": "Cannot set temperature when grill is off."
+    },
+    "command_failed": {
+      "message": "Failed to send command to grill: {error}"
+    },
+    "fan_mode_active": {
+      "message": "Cannot start grill while fan mode is active."
+    },
+    "grill_on": {
+      "message": "Cannot start cold smoke while grill is on."
+    },
+    "probe2_not_supported": {
+      "message": "Probe 2 target temperature is not supported."
+    }
+  },
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to GMG Grill",
+        "description": "Enter the IP address of your Green Mountain Grill. Make sure the grill is powered on and connected to WiFi.",
+        "data": {
+          "host": "IP Address",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "The IP address of your grill on the local network",
+          "port": "UDP port (default 8080)"
+        }
+      },
+      "model": {
+        "title": "Grill Model",
+        "description": "Select your grill model and number of food probes.",
+        "data": {
+          "model": "Model",
+          "num_probes": "Number of probes"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure GMG Grill",
+        "description": "Update the connection settings for your grill.",
+        "data": {
+          "host": "IP Address",
+          "port": "Port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the grill. Make sure it is powered on and connected to WiFi.",
+      "unknown": "An unexpected error occurred."
+    },
+    "abort": {
+      "already_configured": "This grill is already configured.",
+      "reconfigure_successful": "Reconfiguration successful."
+    }
+  },
+  "entity": {
+    "climate": {
+      "grill": {
+        "name": "Grill"
+      }
+    },
+    "sensor": {
+      "probe_1_temperature": {
+        "name": "Probe 1 temperature"
+      },
+      "probe_2_temperature": {
+        "name": "Probe 2 temperature"
+      },
+      "fire_state": {
+        "name": "Fire state",
+        "state": {
+          "default": "Idle",
+          "off": "Off",
+          "startup": "Starting up",
+          "running": "Running",
+          "cooldown": "Cooling down",
+          "fail": "Failed"
+        }
+      },
+      "fire_state_percent": {
+        "name": "Fire intensity"
+      },
+      "grill_state": {
+        "name": "Grill state",
+        "state": {
+          "off": "Off",
+          "on": "On",
+          "fan": "Fan mode",
+          "remain": "Remaining"
+        }
+      },
+      "warning": {
+        "name": "Warning",
+        "state": {
+          "none": "None",
+          "fan_overloaded": "Fan overloaded",
+          "auger_overloaded": "Auger overloaded",
+          "ignitor_overloaded": "Ignitor overloaded",
+          "battery_low": "Battery low",
+          "fan_disconnected": "Fan disconnected",
+          "auger_disconnected": "Auger disconnected",
+          "ignitor_disconnected": "Ignitor disconnected",
+          "low_pellet": "Low pellet"
+        }
+      }
+    },
+    "binary_sensor": {
+      "low_pellet_alarm": {
+        "name": "Low pellet alarm"
+      },
+      "probe_1_connected": {
+        "name": "Probe 1 connected"
+      },
+      "probe_2_connected": {
+        "name": "Probe 2 connected"
+      }
+    },
+    "number": {
+      "probe_1_target_temperature": {
+        "name": "Probe 1 target temperature"
+      }
+    }
+  }
+}

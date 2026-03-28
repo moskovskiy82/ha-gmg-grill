@@ -1,0 +1,130 @@
+{
+  "exceptions": {
+    "status_unknown": {
+      "message": "Невозможно выполнить действие: статус гриля неизвестен."
+    },
+    "grill_off": {
+      "message": "Невозможно установить температуру, когда гриль выключен."
+    },
+    "command_failed": {
+      "message": "Не удалось отправить команду грилю: {error}"
+    },
+    "fan_mode_active": {
+      "message": "Невозможно включить гриль в режиме вентилятора."
+    },
+    "grill_on": {
+      "message": "Невозможно запустить холодное копчение, пока гриль включён."
+    },
+    "probe2_not_supported": {
+      "message": "Установка целевой температуры зонда 2 не поддерживается."
+    }
+  },
+  "config": {
+    "step": {
+      "user": {
+        "title": "Подключение к грилю GMG",
+        "description": "Введите IP-адрес вашего гриля Green Mountain. Убедитесь, что гриль включён и подключён к WiFi.",
+        "data": {
+          "host": "IP-адрес",
+          "port": "Порт"
+        },
+        "data_description": {
+          "host": "IP-адрес гриля в локальной сети",
+          "port": "UDP-порт (по умолчанию 8080)"
+        }
+      },
+      "model": {
+        "title": "Модель гриля",
+        "description": "Выберите модель гриля и количество пищевых зондов.",
+        "data": {
+          "model": "Модель",
+          "num_probes": "Количество зондов"
+        }
+      },
+      "reconfigure": {
+        "title": "Перенастройка гриля GMG",
+        "description": "Обновите параметры подключения к грилю.",
+        "data": {
+          "host": "IP-адрес",
+          "port": "Порт"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Не удаётся подключиться к грилю. Убедитесь, что он включён и подключён к WiFi.",
+      "unknown": "Произошла непредвиденная ошибка."
+    },
+    "abort": {
+      "already_configured": "Этот гриль уже настроен.",
+      "reconfigure_successful": "Перенастройка выполнена успешно."
+    }
+  },
+  "entity": {
+    "climate": {
+      "grill": {
+        "name": "Гриль"
+      }
+    },
+    "sensor": {
+      "probe_1_temperature": {
+        "name": "Температура зонда 1"
+      },
+      "probe_2_temperature": {
+        "name": "Температура зонда 2"
+      },
+      "fire_state": {
+        "name": "Состояние огня",
+        "state": {
+          "default": "Ожидание",
+          "off": "Выключен",
+          "startup": "Розжиг",
+          "running": "Работает",
+          "cooldown": "Остывание",
+          "fail": "Ошибка"
+        }
+      },
+      "fire_state_percent": {
+        "name": "Интенсивность огня"
+      },
+      "grill_state": {
+        "name": "Состояние гриля",
+        "state": {
+          "off": "Выключен",
+          "on": "Включён",
+          "fan": "Режим вентилятора",
+          "remain": "Поддержание"
+        }
+      },
+      "warning": {
+        "name": "Предупреждение",
+        "state": {
+          "none": "Нет",
+          "fan_overloaded": "Перегрузка вентилятора",
+          "auger_overloaded": "Перегрузка шнека",
+          "ignitor_overloaded": "Перегрузка воспламенителя",
+          "battery_low": "Низкий заряд батареи",
+          "fan_disconnected": "Вентилятор отключён",
+          "auger_disconnected": "Шнек отключён",
+          "ignitor_disconnected": "Воспламенитель отключён",
+          "low_pellet": "Мало пеллет"
+        }
+      }
+    },
+    "binary_sensor": {
+      "low_pellet_alarm": {
+        "name": "Мало пеллет"
+      },
+      "probe_1_connected": {
+        "name": "Зонд 1 подключён"
+      },
+      "probe_2_connected": {
+        "name": "Зонд 2 подключён"
+      }
+    },
+    "number": {
+      "probe_1_target_temperature": {
+        "name": "Целевая температура зонда 1"
+      }
+    }
+  }
+}
