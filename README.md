@@ -1,3 +1,5 @@
+> 🤖 This integration was written by AI (Claude Opus 4.6) / Эта интеграция написана ИИ (Claude Opus 4.6)
+
 # GMG Grill — Home Assistant Integration
 
 Custom integration for controlling and monitoring **Green Mountain Grills** via local WiFi (UDP protocol). No cloud, no internet — everything works locally.
