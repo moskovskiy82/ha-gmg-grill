@@ -22,7 +22,6 @@ MIN_GRILL_TEMP_F: Final = 150
 MAX_GRILL_TEMP_F: Final = 500
 MIN_PROBE_TEMP_F: Final = 32
 MAX_PROBE_TEMP_F: Final = 257
-GRILL_WARMUP_TEMP_F: Final = 150
 
 # Probe disconnected threshold
 PROBE_DISCONNECTED_TEMP_F: Final = 557

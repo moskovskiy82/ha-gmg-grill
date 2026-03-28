@@ -18,7 +18,6 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import GMGConfigEntry
 from .const import (
-    CONF_NUM_PROBES,
     CONF_SERIAL,
     DOMAIN,
     MAX_PROBE_TEMP_F,

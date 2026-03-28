@@ -60,11 +60,6 @@
     }
   },
   "entity": {
-    "climate": {
-      "grill": {
-        "name": "Grill"
-      }
-    },
     "sensor": {
       "probe_1_temperature": {
         "name": "Probe 1 temperature"

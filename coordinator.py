@@ -12,7 +12,6 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from .const import (
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
-    GRILL_WARMUP_TEMP_F,
     MAX_CONSECUTIVE_ERRORS,
     OFFLINE_SCAN_INTERVAL,
     GrillState,
@@ -47,15 +46,16 @@ class GMGCoordinator(DataUpdateCoordinator[GrillStatus]):
         self._pending_target_temp: int | None = None
 
     def set_pending_target_temp(self, temp_f: int) -> None:
-        """Queue a target temperature to be sent when grill is ready.
+        """Queue a target temperature to be sent on next poll.
 
-        Used when user sets temperature while grill is still warming up.
-        The temperature will be sent automatically once grill reaches
-        the warmup threshold.
+        Used when the user sets a temperature before the coordinator
+        has confirmed the grill is ON (e.g. right after power-on).
+        The temperature will be sent on the next successful status poll
+        when grill_state is ON.
         """
         self._pending_target_temp = temp_f
         _LOGGER.info(
-            "Queued target temperature %d°F — will be sent when grill warms up",
+            "Queued target temperature %d°F — will be sent on next poll when grill is ON",
             temp_f,
         )
 
@@ -114,34 +114,37 @@ class GMGCoordinator(DataUpdateCoordinator[GrillStatus]):
         return status
 
     async def _apply_pending_target_temp(self, status: GrillStatus) -> None:
-        """Send pending target temperature if grill is ready."""
+        """Send pending target temperature if grill is ON.
+
+        The grill accepts temperature commands as soon as grill_state is ON,
+        regardless of fire_state. This matches the behavior of the original
+        GMG client library (github.com/Aenima4six2/gmg).
+
+        Pending temp is used when the user sets a temperature via HA before
+        the next status poll confirms the grill is ON (e.g. right after
+        power-on command).
+        """
         if self._pending_target_temp is None:
             return
 
-        if status.grill_state != GrillState.ON:
-            # Grill turned off — clear pending temp
-            if status.grill_state == GrillState.OFF:
-                _LOGGER.info(
-                    "Grill turned off, clearing pending target temperature %d°F",
-                    self._pending_target_temp,
-                )
-                self._pending_target_temp = None
-            return
-
-        if status.grill_temp < GRILL_WARMUP_TEMP_F:
-            _LOGGER.debug(
-                "Grill at %d°F, waiting for %d°F before setting target %d°F",
-                status.grill_temp,
-                GRILL_WARMUP_TEMP_F,
+        # Grill turned off — clear pending temp
+        if status.grill_state == GrillState.OFF:
+            _LOGGER.info(
+                "Grill turned off, clearing pending target temperature %d°F",
                 self._pending_target_temp,
             )
+            self._pending_target_temp = None
             return
 
-        # Grill is on and warm enough — send the temperature
+        if status.grill_state != GrillState.ON:
+            # Not in heating mode (e.g. FAN) — keep pending but don't send
+            return
+
+        # Grill is ON — send the temperature immediately
         try:
             await self.client.async_set_grill_temperature(self._pending_target_temp)
             _LOGGER.info(
-                "Grill warmed up to %d°F, applied pending target temperature %d°F",
+                "Grill is ON (temp=%d°F), applied pending target temperature %d°F",
                 status.grill_temp,
                 self._pending_target_temp,
             )

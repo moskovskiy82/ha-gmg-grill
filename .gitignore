@@ -24,3 +24,8 @@ Thumbs.db
 *.egg-info/
 dist/
 build/
+
+# BMAD method files
+_bmad/
+_bmad-output/
+.kilocode/

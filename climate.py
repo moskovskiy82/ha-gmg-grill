@@ -23,11 +23,10 @@ from .const import (
     CONF_MODEL,
     CONF_SERIAL,
     DOMAIN,
-    GRILL_WARMUP_TEMP_F,
     MAX_GRILL_TEMP_F,
     MIN_GRILL_TEMP_F,
-    GrillState,
     FireState,
+    GrillState,
 )
 from .coordinator import GMGCoordinator
 from .gmg_api import GMGError, GrillStatus
@@ -155,7 +154,12 @@ class GMGClimateEntity(CoordinatorEntity[GMGCoordinator], ClimateEntity):
             await self._async_start_cold_smoke()
 
     async def async_set_temperature(self, **kwargs: Any) -> None:
-        """Set new target temperature with safety checks."""
+        """Set new target temperature.
+
+        The grill accepts temperature commands as soon as grill_state is ON,
+        regardless of fire_state. This matches the behavior of the original
+        GMG client library (github.com/Aenima4six2/gmg).
+        """
         temperature = kwargs.get("temperature")
         if temperature is None:
             return
@@ -168,28 +172,16 @@ class GMGClimateEntity(CoordinatorEntity[GMGCoordinator], ClimateEntity):
                 translation_key="status_unknown",
             )
 
-        # Safety: don't set temp if grill is off
+        # If grill is off, queue the temperature for when it comes online.
+        # This handles the race condition where user powers on the grill
+        # and immediately sets a temperature before the next poll confirms
+        # grill_state=ON.
         if self._status.grill_state == GrillState.OFF:
-            raise ServiceValidationError(
-                translation_domain=DOMAIN,
-                translation_key="grill_off",
-            )
-
-        # Safety: if grill is warming up, queue the temperature
-        if (
-            self._status.grill_temp < GRILL_WARMUP_TEMP_F
-            or self._status.fire_state == FireState.STARTUP
-        ):
             self.coordinator.set_pending_target_temp(temp_f)
-            _LOGGER.info(
-                "Grill is warming up (%d°F). Target %d°F will be set when ready.",
-                self._status.grill_temp,
-                temp_f,
-            )
-            self.async_write_ha_state()
             return
 
-        # Grill is ready — send temperature directly
+        # Send temperature directly — the grill firmware handles startup
+        # internally and accepts temperature commands at any point when ON
         try:
             await self.coordinator.client.async_set_grill_temperature(temp_f)
             self.coordinator.clear_pending_target_temp()

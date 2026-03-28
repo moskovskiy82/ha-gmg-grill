@@ -10,6 +10,7 @@ import asyncio
 import logging
 import socket
 from dataclasses import dataclass
+from enum import IntEnum
 
 from .const import (
     BYTE_FIRE_STATE,
@@ -43,6 +44,10 @@ from .const import (
     DEFAULT_RETRIES,
     DEFAULT_RETRY_DELAY,
     DEFAULT_TIMEOUT,
+    MAX_GRILL_TEMP_F,
+    MAX_PROBE_TEMP_F,
+    MIN_GRILL_TEMP_F,
+    MIN_PROBE_TEMP_F,
     PROBE_DISCONNECTED_TEMP_F,
     RESPONSE_OK,
     RESPONSE_PREFIX,
@@ -199,7 +204,7 @@ class GMGClient:
         return raw_temp
 
     @staticmethod
-    def _safe_enum(enum_class: type, value: int, default):
+    def _safe_enum(enum_class: type[IntEnum], value: int, default: IntEnum) -> IntEnum:
         """Safely convert int to enum, returning default if invalid."""
         try:
             return enum_class(value)
@@ -215,13 +220,15 @@ class GMGClient:
     def _parse_status(self, data: bytes) -> GrillStatus:
         """Parse binary status response into GrillStatus dataclass."""
         if len(data) < 36:
-            raise GMGCommandError(
+            # Short responses are typically truncated UDP packets — treat as
+            # a connection issue so the retry logic can handle it
+            raise GMGConnectionError(
                 f"Status response too short: {len(data)} bytes (expected >= 36)"
             )
 
         # Verify prefix
         if data[0:2] != RESPONSE_PREFIX:
-            raise GMGCommandError(
+            raise GMGConnectionError(
                 f"Invalid status response prefix: {data[0:2]!r} (expected {RESPONSE_PREFIX!r})"
             )
 
@@ -289,12 +296,22 @@ class GMGClient:
 
     async def async_set_grill_temperature(self, temp_f: int) -> None:
         """Set grill target temperature (Fahrenheit)."""
+        if not (MIN_GRILL_TEMP_F <= temp_f <= MAX_GRILL_TEMP_F):
+            raise GMGCommandError(
+                f"Grill temperature {temp_f}°F out of range "
+                f"({MIN_GRILL_TEMP_F}-{MAX_GRILL_TEMP_F}°F)"
+            )
         cmd = CMD_SET_GRILL_TEMP.format(temp_f)
         await self._send_command_expect_ok(cmd)
         _LOGGER.debug("Set grill temperature to %d°F", temp_f)
 
     async def async_set_probe_temperature(self, temp_f: int) -> None:
         """Set probe 1 target/alert temperature (Fahrenheit)."""
+        if not (MIN_PROBE_TEMP_F <= temp_f <= MAX_PROBE_TEMP_F):
+            raise GMGCommandError(
+                f"Probe temperature {temp_f}°F out of range "
+                f"({MIN_PROBE_TEMP_F}-{MAX_PROBE_TEMP_F}°F)"
+            )
         cmd = CMD_SET_PROBE_TEMP.format(temp_f)
         await self._send_command_expect_ok(cmd)
         _LOGGER.debug("Set probe target temperature to %d°F", temp_f)

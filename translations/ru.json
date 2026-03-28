@@ -60,11 +60,6 @@
     }
   },
   "entity": {
-    "climate": {
-      "grill": {
-        "name": "Гриль"
-      }
-    },
     "sensor": {
       "probe_1_temperature": {
         "name": "Температура зонда 1"

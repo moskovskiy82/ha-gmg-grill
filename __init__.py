@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from typing import TypeAlias
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PORT, Platform
@@ -15,7 +16,7 @@ from .gmg_api import GMGClient
 _LOGGER = logging.getLogger(__name__)
 
 # Typed config entry alias
-type GMGConfigEntry = ConfigEntry[GMGCoordinator]  # Python 3.12+ (PEP 695)
+GMGConfigEntry: TypeAlias = ConfigEntry[GMGCoordinator]
 
 # All platforms this integration provides
 PLATFORMS: list[Platform] = [
